@@ -68,5 +68,40 @@
     "policy": "PROXY",
     "min_lines": 3,
     "strict": false
+  },
+  {
+    "name": "github",
+    "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/github.list",
+    "policy": "PROXY",
+    "min_lines": 5,
+    "strict": false
+  },
+  {
+    "name": "microsoft",
+    "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/microsoft.list",
+    "policy": "PROXY",
+    "min_lines": 5,
+    "strict": false
+  },
+  {
+    "name": "twitter",
+    "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/twitter.list",
+    "policy": "PROXY",
+    "min_lines": 5,
+    "strict": false
+  },
+  {
+    "name": "facebook",
+    "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/facebook.list",
+    "policy": "PROXY",
+    "min_lines": 5,
+    "strict": false
+  },
+  {
+    "name": "spotify",
+    "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/spotify.list",
+    "policy": "PROXY",
+    "min_lines": 5,
+    "strict": false
   }
 ]
