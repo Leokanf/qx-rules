@@ -1,8 +1,10 @@
 # qx-rules
 
-面向 Quantumult X 的可扩展原生规则总仓库，采用 **清单驱动（`sources.json`）+ 零依赖转换脚本（`scripts/build.py`）+ GitHub Actions 自动构建** 架构。
+面向 Quantumult X 与 Surge 的可扩展原生规则总仓库，采用 **清单驱动（`sources.json`）+ 零依赖转换脚本（`scripts/build.py`）+ GitHub Actions 自动构建** 架构。
 
-所有上游非原生规则（Surge / MetaCubeX Classical 等）均会被转换为标准 Quantumult X 原生三段格式（`TYPE,VALUE,POLICY`），可直接配合 `opt-parser=false` 拉取，无需依赖外部资源解析器。
+一套 `sources.json` 清单同步输出双端规则：
+- `ruleset/`：Quantumult X 原生三段格式（`TYPE,VALUE,POLICY`），可直接配合 `opt-parser=false` 拉取，无需依赖外部资源解析器。
+- `ruleset-surge/`：Surge 标准 `RULE-SET` 两段格式（`TYPE,VALUE`，不含策略名与 `no-resolve`），由 Surge 配置端按需附加策略及参数。
 
 ## 目录结构
 
@@ -12,6 +14,7 @@
 ├── scripts/
 │   └── build.py                  # Python 3 标准库转换与校验脚本
 ├── ruleset/                      # 自动构建生成的 QX 原生规则（ruleset/<name>.list）
+├── ruleset-surge/                # 自动构建生成的 Surge RULE-SET 规则（ruleset-surge/<name>.list）
 ├── custom/                       # 预留手动静态规则目录（脚本永不修改或清空）
 └── .github/
     └── workflows/
@@ -51,12 +54,19 @@
 
 ## 订阅引用方式
 
-在 Quantumult X 的 `[filter_remote]` 中直接引用（推荐使用 `fastly.jsdelivr.net`，并设置 `opt-parser=false`）：
+### Quantumult X（`[filter_remote]`，`opt-parser=false`）
 
 - **jsDelivr CDN**：
   `https://fastly.jsdelivr.net/gh/Leokanf/qx-rules@main/ruleset/<name>.list`
 - **GitHub Raw**：
   `https://raw.githubusercontent.com/Leokanf/qx-rules/main/ruleset/<name>.list`
+
+### Surge（`[Rule]`，`RULE-SET`）
+
+- **jsDelivr CDN**：
+  `https://fastly.jsdelivr.net/gh/Leokanf/qx-rules@main/ruleset-surge/<name>.list`
+- **GitHub Raw**：
+  `https://raw.githubusercontent.com/Leokanf/qx-rules/main/ruleset-surge/<name>.list`
 
 ## 自动构建频率
 

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Manifest-driven Quantumult X native ruleset builder.
+"""Manifest-driven Quantumult X & Surge ruleset builder.
 
 Converts upstream Surge / MetaCubeX classical rulesets declared in sources.json
-into Quantumult X native 3-part rules (TYPE,VALUE,POLICY) suitable for
-opt-parser=false subscriptions. Uses Python 3 standard library only.
+simultaneously into:
+  - Quantumult X native 3-part rules (TYPE,VALUE,POLICY) in ruleset/
+  - Surge RULE-SET 2-part rules (TYPE,VALUE) in ruleset-surge/
+
+Uses Python 3 standard library only.
 """
 
 from __future__ import annotations
@@ -45,6 +48,18 @@ TYPE_MAP: dict[str, str] = {
     "USER-AGENT": "USER-AGENT",
 }
 
+QX_TO_SURGE_TYPE_MAP: dict[str, str] = {
+    "HOST-SUFFIX": "DOMAIN-SUFFIX",
+    "HOST": "DOMAIN",
+    "HOST-KEYWORD": "DOMAIN-KEYWORD",
+    "HOST-WILDCARD": "DOMAIN-WILDCARD",
+    "IP-CIDR": "IP-CIDR",
+    "IP6-CIDR": "IP-CIDR6",
+    "IP-ASN": "IP-ASN",
+    "GEOIP": "GEOIP",
+    "USER-AGENT": "USER-AGENT",
+}
+
 SURGE_TRAILING_OPTIONS: set[str] = {
     "no-resolve",
     "extended-matching",
@@ -61,12 +76,14 @@ class BuildResult:
     name: str
     ok: bool
     upstream_lines: int = 0
-    output_lines: int = 0
+    qx_lines: int = 0
+    surge_lines: int = 0
     skipped: dict[str, int] = dataclasses.field(default_factory=dict)
     deduped: int = 0
     min_lines: int = 0
     strict: bool = False
-    written: bool = False
+    qx_written: bool = False
+    surge_written: bool = False
     error: str = ""
 
 
@@ -105,13 +122,14 @@ def convert_rules(
     raw_text: str,
     policy: str,
     strict: bool,
-) -> tuple[list[str], int, dict[str, int], int]:
-    """Convert upstream rule text to QX native 3-part rules.
+) -> tuple[list[str], list[str], int, dict[str, int], int]:
+    """Convert upstream rule text to both QX native 3-part and Surge 2-part rules.
 
-    Returns (output_lines, upstream_active_lines, skipped_counts, deduped_count).
+    Returns (qx_lines, surge_lines, upstream_active_lines, skipped_counts, deduped_count).
     Raises ValueError on strict-mode validation errors.
     """
-    output_lines: list[str] = []
+    qx_lines: list[str] = []
+    surge_lines: list[str] = []
     seen: set[str] = set()
     skipped: collections.Counter[str] = collections.Counter()
     upstream_active = 0
@@ -139,15 +157,15 @@ def convert_rules(
         raw_type = parts[0].upper()
         value = parts[1]
 
-        # Strip Surge-only trailing modifiers; any upstream policy is replaced with configured policy
+        # Strip Surge-only trailing modifiers; policy is supplied per target format
         _ = [
             token
             for token in parts[2:]
             if token and token.lower() not in SURGE_TRAILING_OPTIONS
         ]
 
-        mapped_type = TYPE_MAP.get(raw_type)
-        if mapped_type is None:
+        qx_type = TYPE_MAP.get(raw_type)
+        if qx_type is None:
             if strict:
                 raise ValueError(
                     f"Line {line_no}: unsupported rule type {raw_type!r} in strict mode"
@@ -155,23 +173,28 @@ def convert_rules(
             skipped[raw_type] += 1
             continue
 
-        converted = f"{mapped_type},{value},{policy}"
+        surge_type = QX_TO_SURGE_TYPE_MAP[qx_type]
+        qx_rule = f"{qx_type},{value},{policy}"
+        surge_rule = f"{surge_type},{value}"
 
         if strict:
-            output_lines.append(converted)
+            qx_lines.append(qx_rule)
+            surge_lines.append(surge_rule)
         else:
-            if converted in seen:
+            if qx_rule in seen:
                 deduped += 1
                 continue
-            seen.add(converted)
-            output_lines.append(converted)
+            seen.add(qx_rule)
+            qx_lines.append(qx_rule)
+            surge_lines.append(surge_rule)
 
-    if strict and len(output_lines) != upstream_active:
+    if strict and (len(qx_lines) != upstream_active or len(surge_lines) != upstream_active):
         raise ValueError(
-            f"Strict mode line count mismatch: output={len(output_lines)} != upstream={upstream_active}"
+            "Strict mode line count mismatch: "
+            f"qx={len(qx_lines)}, surge={len(surge_lines)}, upstream={upstream_active}"
         )
 
-    return output_lines, upstream_active, dict(skipped), deduped
+    return qx_lines, surge_lines, upstream_active, dict(skipped), deduped
 
 
 def write_if_changed(target_path: pathlib.Path, content: str) -> bool:
@@ -206,7 +229,11 @@ def validate_entry(entry: dict[str, Any]) -> tuple[str, str, str, int, bool]:
     return name, url, policy, min_lines, strict
 
 
-def process_source(entry: dict[str, Any], output_dir: pathlib.Path) -> BuildResult:
+def process_source(
+    entry: dict[str, Any],
+    qx_output_dir: pathlib.Path,
+    surge_output_dir: pathlib.Path,
+) -> BuildResult:
     raw_name = str(entry.get("name", "<unnamed>"))
     try:
         name, url, policy, min_lines, strict = validate_entry(entry)
@@ -215,30 +242,39 @@ def process_source(entry: dict[str, Any], output_dir: pathlib.Path) -> BuildResu
 
     try:
         raw_text = fetch_text(url)
-        output_lines, upstream_active, skipped, deduped = convert_rules(
+        qx_lines, surge_lines, upstream_active, skipped, deduped = convert_rules(
             raw_text=raw_text,
             policy=policy,
             strict=strict,
         )
-        if len(output_lines) < min_lines:
+        if len(qx_lines) < min_lines or len(surge_lines) < min_lines:
             raise ValueError(
-                f"Output line count {len(output_lines)} is below min_lines={min_lines}"
+                f"Output line count (qx={len(qx_lines)}, surge={len(surge_lines)}) "
+                f"is below min_lines={min_lines}"
+            )
+        if len(qx_lines) != len(surge_lines):
+            raise ValueError(
+                f"Dual-output line count mismatch: qx={len(qx_lines)} != surge={len(surge_lines)}"
             )
 
-        content = "\n".join(output_lines) + "\n"
-        target_path = output_dir / f"{name}.list"
-        written = write_if_changed(target_path, content)
+        qx_content = "\n".join(qx_lines) + "\n"
+        surge_content = "\n".join(surge_lines) + "\n"
+
+        qx_written = write_if_changed(qx_output_dir / f"{name}.list", qx_content)
+        surge_written = write_if_changed(surge_output_dir / f"{name}.list", surge_content)
 
         return BuildResult(
             name=name,
             ok=True,
             upstream_lines=upstream_active,
-            output_lines=len(output_lines),
+            qx_lines=len(qx_lines),
+            surge_lines=len(surge_lines),
             skipped=skipped,
             deduped=deduped,
             min_lines=min_lines,
             strict=strict,
-            written=written,
+            qx_written=qx_written,
+            surge_written=surge_written,
         )
     except Exception as exc:
         return BuildResult(
@@ -251,10 +287,10 @@ def process_source(entry: dict[str, Any], output_dir: pathlib.Path) -> BuildResu
 
 
 def print_summary(results: list[BuildResult]) -> None:
-    print("\n=== Quantumult X Ruleset Build Summary ===")
+    print("\n=== Quantumult X & Surge Ruleset Build Summary ===")
     header = (
         f"{'NAME':<16} {'STATUS':<6} {'STRICT':<6} {'UPSTREAM':>9} "
-        f"{'OUTPUT':>9} {'MIN':>6} {'DEDUP':>6} {'SKIPPED'}"
+        f"{'QX':>9} {'SURGE':>9} {'MIN':>6} {'DEDUP':>6} {'SKIPPED'}"
     )
     print(header)
     print("-" * len(header))
@@ -268,10 +304,10 @@ def print_summary(results: list[BuildResult]) -> None:
         )
         print(
             f"{r.name:<16} {status:<6} {strict_str:<6} {r.upstream_lines:>9} "
-            f"{r.output_lines:>9} {r.min_lines:>6} {r.deduped:>6} {skipped_str}"
+            f"{r.qx_lines:>9} {r.surge_lines:>9} {r.min_lines:>6} {r.deduped:>6} {skipped_str}"
         )
         if not r.ok:
-            print(f"  -> ERROR: {r.error} (existing output file preserved)")
+            print(f"  -> ERROR: {r.error} (existing output files in ruleset/ & ruleset-surge/ preserved)")
 
     failed = [r for r in results if not r.ok]
     print("-" * len(header))
@@ -280,7 +316,9 @@ def print_summary(results: list[BuildResult]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     repo_root = pathlib.Path(__file__).resolve().parent.parent
-    parser = argparse.ArgumentParser(description="Build Quantumult X native rulesets from sources.json")
+    parser = argparse.ArgumentParser(
+        description="Build Quantumult X and Surge rulesets from sources.json"
+    )
     parser.add_argument(
         "--sources",
         type=pathlib.Path,
@@ -291,7 +329,13 @@ def main(argv: list[str] | None = None) -> int:
         "--output-dir",
         type=pathlib.Path,
         default=repo_root / "ruleset",
-        help="Directory to write generated .list files",
+        help="Directory to write generated Quantumult X .list files",
+    )
+    parser.add_argument(
+        "--surge-output-dir",
+        type=pathlib.Path,
+        default=repo_root / "ruleset-surge",
+        help="Directory to write generated Surge RULE-SET .list files",
     )
     args = parser.parse_args(argv)
 
@@ -310,6 +354,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
+    args.surge_output_dir.mkdir(parents=True, exist_ok=True)
 
     results: list[BuildResult] = []
     seen_names: set[str] = set()
@@ -325,7 +370,7 @@ def main(argv: list[str] | None = None) -> int:
             seen_names.add(name)
 
         print(f"Processing [{name or '<unnamed>'}] ...")
-        result = process_source(entry, args.output_dir)
+        result = process_source(entry, args.output_dir, args.surge_output_dir)
         results.append(result)
 
     print_summary(results)
