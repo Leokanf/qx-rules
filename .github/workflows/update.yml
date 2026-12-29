@@ -1,0 +1,59 @@
+name: Update Quantumult X Rulesets
+
+on:
+  schedule:
+    # Daily at 23:00 UTC (07:00 CST / Beijing Time, after Loyalsoldier's 06:30 build)
+    - cron: '0 23 * * *'
+  push:
+    branches:
+      - main
+    paths:
+      - 'sources.json'
+      - 'scripts/build.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-qx-rulesets
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build QX native rulesets
+        id: build
+        run: |
+          set +e
+          python3 scripts/build.py
+          EXIT_CODE=$?
+          echo "exit_code=${EXIT_CODE}" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Commit and push updated rulesets
+        run: |
+          if [ -n "$(git status --porcelain ruleset/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add ruleset/
+            git commit -m "chore(ruleset): update Quantumult X rulesets"
+            git push
+          else
+            echo "No changes detected in ruleset/, skipping commit."
+          fi
+
+      - name: Fail job if any ruleset failed
+        if: steps.build.outputs.exit_code != '0'
+        run: |
+          echo "::error::scripts/build.py exited with code ${{ steps.build.outputs.exit_code }}. Healthy rulesets were still committed."
+          exit ${{ steps.build.outputs.exit_code }}

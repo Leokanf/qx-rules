@@ -1,0 +1,72 @@
+[
+  {
+    "name": "direct",
+    "url": "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/ruleset/direct.txt",
+    "policy": "DIRECT",
+    "min_lines": 10000,
+    "strict": true
+  },
+  {
+    "name": "direct-plus",
+    "url": "https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Direct+.list",
+    "policy": "DIRECT",
+    "min_lines": 5,
+    "strict": false
+  },
+  {
+    "name": "tracking",
+    "url": "https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra/Reject/Tracking.list",
+    "policy": "REJECT",
+    "min_lines": 10,
+    "strict": false
+  },
+  {
+    "name": "youtube",
+    "url": "https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra/Streaming/Video/YouTube.list",
+    "policy": "PROXY",
+    "min_lines": 5,
+    "strict": false
+  },
+  {
+    "name": "threads",
+    "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/threads.list",
+    "policy": "PROXY",
+    "min_lines": 1,
+    "strict": false
+  },
+  {
+    "name": "instagram",
+    "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/instagram.list",
+    "policy": "PROXY",
+    "min_lines": 3,
+    "strict": false
+  },
+  {
+    "name": "discord",
+    "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/discord.list",
+    "policy": "PROXY",
+    "min_lines": 5,
+    "strict": false
+  },
+  {
+    "name": "reddit",
+    "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/reddit.list",
+    "policy": "PROXY",
+    "min_lines": 5,
+    "strict": false
+  },
+  {
+    "name": "tumblr",
+    "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/tumblr.list",
+    "policy": "PROXY",
+    "min_lines": 1,
+    "strict": false
+  },
+  {
+    "name": "whatsapp",
+    "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/whatsapp.list",
+    "policy": "PROXY",
+    "min_lines": 3,
+    "strict": false
+  }
+]
