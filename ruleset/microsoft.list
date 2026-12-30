@@ -14,6 +14,7 @@ HOST-SUFFIX,api-extractor.com,PROXY
 HOST-SUFFIX,apihub-internal.cn,PROXY
 HOST-SUFFIX,apisof.net,PROXY
 HOST-SUFFIX,appcenter.ms,PROXY
+HOST-SUFFIX,applicationinsights.azure.com,PROXY
 HOST-SUFFIX,applicationinsights.io,PROXY
 HOST-SUFFIX,applicationinsights.net,PROXY
 HOST-SUFFIX,appserviceenvironment.cn,PROXY
@@ -87,6 +88,7 @@ HOST-SUFFIX,azurecosmosdb.info,PROXY
 HOST-SUFFIX,azurecosmosdb.net,PROXY
 HOST-SUFFIX,azurecr-test.cn,PROXY
 HOST-SUFFIX,azurecr.cn,PROXY
+HOST-SUFFIX,azurecr.io,PROXY
 HOST-SUFFIX,azuredatabricks.net,PROXY
 HOST-SUFFIX,azuredevopslaunch.com,PROXY
 HOST-SUFFIX,azuredigitaltwin.com,PROXY
@@ -246,9 +248,9 @@ HOST-SUFFIX,ie11.com,PROXY
 HOST-SUFFIX,ie8.co,PROXY
 HOST-SUFFIX,ie9.com,PROXY
 HOST-SUFFIX,imaginecup.pl,PROXY
-HOST-SUFFIX,in.applicationinsights.azure.com,PROXY
 HOST-SUFFIX,ingads.com,PROXY
 HOST-SUFFIX,insiderdevtour.com,PROXY
+HOST-SUFFIX,int-azure-api.net,PROXY
 HOST-SUFFIX,internetexplorer.co,PROXY
 HOST-SUFFIX,internetexplorer.com,PROXY
 HOST-SUFFIX,intunewiki.com,PROXY
@@ -600,6 +602,7 @@ HOST-SUFFIX,wbd.ms,PROXY
 HOST-SUFFIX,what-fan.net,PROXY
 HOST-SUFFIX,windows,PROXY
 HOST-SUFFIX,windows-int.net,PROXY
+HOST-SUFFIX,windows-ppe.net,PROXY
 HOST-SUFFIX,windows.com,PROXY
 HOST-SUFFIX,windows.net,PROXY
 HOST-SUFFIX,windows.nl,PROXY
@@ -652,7 +655,6 @@ HOST,collaborateppe.download.prss.microsoft.com,PROXY
 HOST,copilot-telemetry-service.githubusercontent.com,PROXY
 HOST,copilot-telemetry.githubusercontent.com,PROXY
 HOST,ctldl.windowsupdate.com,PROXY
-HOST,dc.applicationinsights.azure.com,PROXY
 HOST,dc.services.visualstudio.com,PROXY
 HOST,developer.microsoft.com,PROXY
 HOST,download.microsoft.com,PROXY
@@ -673,7 +675,6 @@ HOST,itacademy.download.prss.microsoft.com,PROXY
 HOST,itacademyuat.download.prss.microsoft.com,PROXY
 HOST,lex.download.prss.microsoft.com,PROXY
 HOST,lexuat.download.prss.microsoft.com,PROXY
-HOST,live.applicationinsights.azure.com,PROXY
 HOST,mbs.download.prss.microsoft.com,PROXY
 HOST,mpnbenefits.download.prss.microsoft.com,PROXY
 HOST,mpnbenefitsrtl.download.prss.microsoft.com,PROXY

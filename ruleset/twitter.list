@@ -22,4 +22,5 @@ HOST-SUFFIX,twttr.net,PROXY
 HOST-SUFFIX,twvid.com,PROXY
 HOST-SUFFIX,vine.co,PROXY
 HOST-SUFFIX,x.com,PROXY
+HOST,ads-api.twitter.com,PROXY
 HOST,o30969.ingest.us.sentry.io,PROXY
